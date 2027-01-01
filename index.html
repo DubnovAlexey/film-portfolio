@@ -73,36 +73,37 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
 /* UNIVERSE physical HUD cues: its muted navy face, cool metal edge palette and
    monospace labels; a fixed hit target contains a tiny six-sided cuboid. */
 .control-solid{
-  --depth:8px;--edge:#a6cee88c;--front:linear-gradient(165deg,#28455f,#0b1829 70%);
+  --depth:14px;--edge:#a6cee8aa;--front:linear-gradient(165deg,#28455f,#0b1829 70%);
   position:relative;display:inline-flex;align-items:stretch;justify-content:center;
   min-height:38px;min-width:0;padding:0!important;border:0!important;background:transparent!important;
-  border-radius:2px;perspective:800px;box-shadow:none!important;transform:none!important;animation:none!important;
+  border-radius:2px;perspective:650px;box-shadow:none!important;transform:none!important;animation:none!important;
   color:#e0f2fe;font:600 .82rem/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.012em;text-align:center;
   text-decoration:none;overflow:visible
 }
-.control-solid::before{content:"";position:absolute;inset:5px 0 -3px;z-index:-1;border-radius:12%;background:radial-gradient(ellipse,#000104 20%,#000106f5 42%,#2e4d71c7 70%,transparent 86%);box-shadow:0 3px 7px #000e,0 0 11px #497cb57a;pointer-events:none}
+.control-solid::before{content:"";position:absolute;inset:6px 0 -5px;z-index:-1;border-radius:12%;background:radial-gradient(ellipse,#000104 20%,#000106f5 42%,#2e4d71c7 70%,transparent 86%);box-shadow:0 5px 9px #000e,0 0 14px #497cb586;pointer-events:none}
 .control-solid .cube{position:relative;display:flex;align-items:stretch;justify-content:center;min-width:0;width:100%;transform-style:preserve-3d;pointer-events:none;animation:cuboid-sway 6s ease-in-out infinite}
 .control-solid .cube-face{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;padding:8px 12px;border:1px solid var(--edge);background:var(--front);box-shadow:inset 0 1px 0 #e0f2fe80,inset 0 -1px 0 #020712;text-shadow:0 0 8px #7dd3fc38;transform:translateZ(calc(var(--depth)/2));overflow-wrap:anywhere}
 .control-solid .cube i{position:absolute;display:block;pointer-events:none;backface-visibility:hidden;border:1px solid var(--edge)}
 .cube-back{inset:0;background:#081524;transform:rotateY(180deg) translateZ(calc(var(--depth)/2))}
 .cube-top,.cube-bottom{left:0;width:100%;height:var(--depth)}
-.cube-top{top:calc(var(--depth)/-2);background:#426887;transform:rotateX(90deg)}
-.cube-bottom{bottom:calc(var(--depth)/-2);background:#030913;transform:rotateX(-90deg)}
+.cube-top{top:calc(var(--depth)/-2);background:linear-gradient(180deg,#28445d 0%,#6395b6 60%,#9bc5dc 96%);box-shadow:inset 0 1px 0 #d5f1ff99,inset 0 -1px 0 #061522;transform:rotateX(90deg)}
+.cube-bottom{bottom:calc(var(--depth)/-2);background:linear-gradient(180deg,#506d8b 0%,#1a3248 25%,#081320 75%,#020712 100%);box-shadow:inset 0 1px 0 #99d0ed75,inset 0 -1px 0 #05070d;transform:rotateX(-90deg)}
 .cube-left,.cube-right{top:0;height:100%;width:var(--depth)}
-.cube-left{left:calc(var(--depth)/-2);background:#142b40;transform:rotateY(-90deg)}
-.cube-right{right:calc(var(--depth)/-2);background:#294b68;transform:rotateY(90deg)}
+.cube-left{left:calc(var(--depth)/-2);background:linear-gradient(90deg,#0b1c2c,#294b68);transform:rotateY(-90deg)}
+.cube-right{right:calc(var(--depth)/-2);background:linear-gradient(90deg,#436a88,#152d43);transform:rotateY(90deg)}
 .control-solid.primary{--front:linear-gradient(165deg,#385c79,#10243a 70%);--edge:#7dd3fce0;color:#f2fbff}
-.control-solid:is(:hover,:focus-visible,:focus) .cube,.control-solid:disabled .cube{animation:none;transform:none}
+.control-solid:is(:hover,:focus-visible,:focus) .cube,.control-solid:disabled .cube{animation:none;transform:translateZ(calc(var(--depth)/-2))}
 .control-solid:is(:hover,:focus-visible,:focus) .cube-face{background-image:linear-gradient(165deg,#385c79,#10243a 70%);border-color:#7dd3fc;text-shadow:0 0 12px #7dd3fc99}
 .control-solid:focus-visible,.language-select:focus-visible{outline:2px solid #7dd3fc;outline-offset:5px}
 .control-solid:nth-child(even) .cube{animation-delay:-2.3s}
-@keyframes cuboid-sway{0%,100%{transform:translateZ(-4px) rotateX(3deg) rotateY(-7deg)}50%{transform:translateZ(-4px) rotateX(-3deg) rotateY(7deg)}}
+/* Pitch exposes opposite horizontal faces; yaw is secondary and never completes a turn. */
+@keyframes cuboid-sway{0%,100%{transform:translateZ(calc(var(--depth)/-2)) rotateX(16deg) rotateY(-10deg)}50%{transform:translateZ(calc(var(--depth)/-2)) rotateX(-16deg) rotateY(10deg)}}
 .topnav{padding:10px 12px;background:radial-gradient(ellipse at 50% 60%,#060d1eae,#0307126b);border:1px solid #7dd3fc26;border-radius:18px 26px 16px 24px;gap:14px}
 .language-select{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:linear-gradient(165deg,#28455f,#0b1829 70%);border:1px solid #a6cee88c;border-radius:2px;box-shadow:inset 0 1px 0 #e0f2fe80,0 4px 0 #101b30,0 7px 10px #0008;min-height:38px;animation:none;transform:none}
 .motion-toggle[aria-pressed="true"] .cube-face{border-color:#f7cf8c;color:#f7cf8c}
 [dir="rtl"] .control-solid{font-family:system-ui,sans-serif;letter-spacing:0}
-.motion-off .control-solid .cube{transform:none!important;animation:none!important}
-@media(prefers-reduced-motion:reduce){.control-solid .cube{transform:none!important;animation:none!important}}
+.motion-off .control-solid .cube{transform:translateZ(calc(var(--depth)/-2))!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.control-solid .cube{transform:translateZ(calc(var(--depth)/-2))!important;animation:none!important}}
 @media(max-width:920px){header{flex-wrap:wrap}.topnav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;max-width:100%;padding:10px}.topnav>.control-solid,.topnav>.language-wrap{min-width:0;width:100%}.topnav .language-select{width:100%}.control-solid{font-size:clamp(.75rem,2.7vw,.82rem)}.control-solid .cube-face{padding:8px 6px}.motion-toggle{grid-column:span 2}.actions,.resume-links{gap:15px}}
 @media(max-width:380px){.topnav{grid-template-columns:repeat(2,minmax(0,1fr))}.motion-toggle{grid-column:span 2}}
 </style>
