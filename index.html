@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Selected AI-assisted short films by Alexey Dubnov. Creative direction, visual storytelling and production.">
+  <title>Alexey Dubnov — Film Portfolio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080b12;--panel:#101621;--line:#293746;--ink:#eaf2f7;--sub:#a3b2c4;--gold:#f7cf8c;--blue:#91dde8}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 14% 0,#15232e,transparent 42%),radial-gradient(ellipse at 98% 20%,#24202c,transparent 32%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+    .wrap{max-width:1160px;margin:auto;padding-inline:clamp(20px,5vw,60px)}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:25px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:650;letter-spacing:.08em;font-size:.85rem}.mark{display:grid;place-items:center;width:35px;height:35px;border:1px solid #6e879e;border-radius:50%;font:15px Georgia,serif;color:var(--blue)}.headerlink{color:var(--sub);font-size:.88rem}
+    .hero{padding-block:clamp(50px,9vw,110px) 42px;position:relative}.overline,.meta,.count{font-size:.76rem;text-transform:uppercase;letter-spacing:.14em;font-weight:650;color:var(--blue)}h1{font:400 clamp(3rem,7vw,6.5rem)/.98 Georgia,serif;letter-spacing:-.05em;margin:17px 0 23px}h1 em{font-weight:400;color:var(--gold)}.hero p{max-width:650px;margin:0;color:var(--sub);font-size:clamp(1rem,2vw,1.18rem)}.section-heading{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:18px 0 14px;gap:12px}.section-heading h2{font-size:.91rem;letter-spacing:.12em;text-transform:uppercase;margin:0;font-weight:600}.count{color:var(--sub)}
+    .films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.film{scroll-margin-top:25px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s}.film:target{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+    .visual{position:relative;min-height:242px;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:#08131d;aspect-ratio:16/9}.visual:before,.visual:after{content:"";position:absolute;z-index:-1;pointer-events:none}.winter{background:radial-gradient(circle at 65% 40%,#435b77 0%,#182c48 26%,#0a1423 62%)}.winter:before{width:65%;height:140%;border:1px solid #84a8d969;border-radius:50%;transform:rotate(-38deg);box-shadow:0 0 40px #92bee22b,inset 0 0 75px #93c5e01f}.winter:after{height:2px;width:100%;background:linear-gradient(90deg,transparent,#cfe9ffb0,transparent);transform:rotate(-28deg);box-shadow:0 0 15px #a0d7ee}.bug{background:radial-gradient(circle at 60% 35%,#572932 0%,#2c1924 31%,#12121b 65%)}.bug:before{height:155px;width:155px;border-radius:50%;border:1px solid #efac86aa;box-shadow:0 0 38px #f35a553f,inset 0 0 32px #ed553926;transform:translateX(35px)}.bug:after{width:105%;height:70%;border:1px solid #ef7d625c;border-radius:50%;transform:rotate(-24deg)}
+    .visual .num{position:absolute;left:18px;top:14px;font-size:.77rem;letter-spacing:.18em;color:#d2dee9}.visual .format{position:absolute;right:18px;bottom:12px;font-size:.7rem;letter-spacing:.12em;color:#d2dee9}.load{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;background:transparent;color:white;border:0;padding:18px}.load span{display:grid;place-items:center;width:62px;height:62px;border:1px solid #ebf1f2b5;background:#0a1119ad;border-radius:50%;font-size:24px;padding-left:4px;transition:background .2s,transform .2s}.load:hover span{background:#edf3ff;color:#121824;transform:scale(1.08)}.load small{font-size:.8rem;font-weight:600;text-shadow:0 1px 4px black}.visual.active{aspect-ratio:9/16;min-height:0;max-height:670px;background:#07090e}.visual.active:before,.visual.active:after{display:none}iframe{height:100%;width:100%;border:0;position:absolute;inset:0;background:#07090e}.info{padding:25px;flex:1;display:flex;flex-direction:column}.meta{color:var(--sub);letter-spacing:.11em}h3{font:400 clamp(1.5rem,3vw,2.2rem)/1.15 Georgia,serif;margin:10px 0 11px}.info p{margin:0 0 20px;color:var(--sub);font-size:.95rem;max-width:44ch}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;align-items:center}.primary{display:inline-flex;align-items:center;gap:12px;border-radius:8px;padding:9px 13px;background:var(--ink);color:#101724;font-size:.87rem;font-weight:650}.secondary{border:1px solid var(--line);padding:9px 13px;border-radius:8px;background:transparent;color:var(--ink);font-size:.85rem}.secondary:hover{border-color:var(--sub)}.copy-note{color:var(--blue);font-size:.82rem}.note{font-size:.8rem;color:var(--sub);margin:25px 0}footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 36px;color:var(--sub);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.85rem}
+    @media(max-width:760px){.films{grid-template-columns:1fr}.visual{min-height:200px}.hero{padding-top:60px}.info{padding:21px}.headerlink{font-size:.78rem}.brand{letter-spacing:.04em}.visual.active{aspect-ratio:9/16;max-height:680px}.section-heading{align-items:baseline}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="brand" href="./"><span class="mark" aria-hidden="true">AD</span> ALEXEY DUBNOV</a><a class="headerlink" href="https://dubnovalexey.github.io/universe/">UNIVERSE ↗</a></header>
+  <main>
+    <section class="hero" aria-labelledby="title"><div class="overline">Selected works · Creative direction</div><h1 id="title">Stories beyond<br><em>the ordinary.</em></h1><p>AI-assisted short films exploring imaginative visual storytelling. A curated collection of finished releases, directed by Alexey Dubnov.</p></section>
+    <div class="section-heading"><h2>Film collection</h2><span class="count">02 releases · English</span></div>
+    <section class="films" aria-label="Selected films">
+      <article class="film" id="new-year-on-the-station">
+        <div class="visual winter"><span class="num">01 / FILM</span><button class="load" type="button" data-video="x654LZTKfD8" data-title="New Year on the Station" aria-label="Load video player for New Year on the Station"><span aria-hidden="true">▶</span><small>Load video player</small></button><span class="format">FINAL RELEASE · EN</span></div>
+        <div class="info"><div class="meta">01 Jan 2027 · Short film · EN</div><h3>New Year on the Station</h3><p>A cinematic New Year greeting from a space station: science fiction, atmosphere and an unexpected festive twist.</p><div class="actions"><a class="primary" href="https://youtube.com/shorts/x654LZTKfD8" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a><a class="secondary" href="#new-year-on-the-station" data-share>Share film</a><span class="copy-note" aria-live="polite"></span></div></div>
+      </article>
+      <article class="film" id="life-the-last-bug">
+        <div class="visual bug"><span class="num">02 / FILM</span><button class="load" type="button" data-video="9XqlN6Ld_xA" data-title="Life · The Last Bug" aria-label="Load video player for Life The Last Bug"><span aria-hidden="true">▶</span><small>Load video player</small></button><span class="format">FINAL RELEASE · EN</span></div>
+        <div class="info"><div class="meta">01 Jan 2027 · Short film · EN</div><h3>Life · The Last Bug</h3><p>One last bug, one red button. A playful AI-animated short with a musical approach to visual storytelling.</p><div class="actions"><a class="primary" href="https://youtube.com/shorts/9XqlN6Ld_xA" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a><a class="secondary" href="#life-the-last-bug" data-share>Share film</a><span class="copy-note" aria-live="polite"></span></div></div>
+      </article>
+    </section>
+    <p class="note">Creative direction and AI-assisted production by Alexey Dubnov. Music in the original releases is credited separately; no claim of musical authorship is made. Videos are hosted on the original publication platform; the private production archive is not included.</p>
+  </main>
+  <footer><span>Alexey Dubnov · Film portfolio</span><a href="https://github.com/DubnovAlexey/film-portfolio">GitHub repository ↗</a></footer>
+</div>
+<script>
+  // Load the original publication player only on explicit viewer interaction. No autoplay.
+  document.querySelectorAll('.load').forEach(button=>button.addEventListener('click',()=>{
+    const host=button.closest('.visual');
+    const player=document.createElement('iframe');
+    player.src='https://www.youtube-nocookie.com/embed/'+button.dataset.video+'?autoplay=0&rel=0';
+    player.title=button.dataset.title;
+    player.referrerPolicy='strict-origin-when-cross-origin';
+    player.allow='encrypted-media; picture-in-picture; fullscreen';
+    player.allowFullscreen=true;
+    host.classList.add('active');host.replaceChildren(player);player.focus();
+  }));
+  document.querySelectorAll('[data-share]').forEach(link=>link.addEventListener('click',async event=>{
+    event.preventDefault();
+    history.replaceState(null,'',link.getAttribute('href'));
+    const note=link.closest('.actions').querySelector('.copy-note');
+    try{await navigator.clipboard.writeText(location.href);note.textContent='Link copied';}
+    catch{note.textContent='Copy the address from your browser.';}
+  }));
+</script>
+</body></html>
