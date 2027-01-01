@@ -1,5 +1,7 @@
 # Alexey Dubnov · Film portfolio
 
+**[Open the interactive film portfolio →](https://dubnovalexey.github.io/film-portfolio/)**
+
 A curated selection of **finished AI-assisted short films**, with creative direction and original visual concepts by Alexey Dubnov.
 
 - [New Year on the Station — English final release](https://youtube.com/shorts/x654LZTKfD8) · 1:51
