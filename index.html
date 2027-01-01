@@ -80,8 +80,8 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
   color:#e0f2fe;font:600 .82rem/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.012em;text-align:center;
   text-decoration:none;overflow:visible
 }
-.control-solid::before{content:"";position:absolute;inset:6px 0 -5px;z-index:-1;border-radius:12%;background:radial-gradient(ellipse,#000104 20%,#000106f5 42%,#2e4d71c7 70%,transparent 86%);box-shadow:0 5px 9px #000e,0 0 14px #497cb586;pointer-events:none}
-.control-solid .cube{position:relative;display:flex;align-items:stretch;justify-content:center;min-width:0;width:100%;transform-style:preserve-3d;pointer-events:none;transform:translateZ(calc(var(--depth)/-2)) rotate3d(var(--spin-x,1),var(--spin-y,0),var(--spin-z,0),var(--spin-angle,0deg));will-change:transform}
+.control-solid::before{content:none}
+.control-solid .cube{position:relative;display:flex;align-items:stretch;justify-content:center;min-width:0;width:100%;transform-style:preserve-3d;transform-origin:center center;pointer-events:none;transform:translateZ(calc(var(--depth)/-2)) rotateY(var(--spin-rock-y,0deg)) rotate3d(var(--spin-x,1),var(--spin-y,0),var(--spin-z,0),var(--spin-angle,0deg));will-change:transform}
 .control-solid .cube-face{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;padding:8px 12px;border:1px solid var(--edge);background:var(--front);box-shadow:inset 0 1px 0 #e0f2fe80,inset 0 -1px 0 #020712;text-shadow:0 0 8px #7dd3fc38;transform:translateZ(calc(var(--depth)/2));overflow-wrap:anywhere;backface-visibility:hidden}
 .control-solid .cube i{position:absolute;display:block;pointer-events:none;backface-visibility:hidden;border:1px solid var(--edge)}
 .control-solid .cube .cube-back{inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(165deg,#28455f,#081524 74%);transform:rotateY(180deg) translateZ(calc(var(--depth)/2));font-style:normal;box-shadow:inset 0 1px 0 #e0f2fe60,inset 0 -1px 0 #020712}
@@ -143,10 +143,10 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
 /* The five navigation controls share one compact row on tablets; phone rows
    remain short and every rotating body stays inside its own visual footprint. */
 @media(min-width:601px) and (max-width:920px){
-  .topnav{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+  .topnav{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;max-width:min(100%,690px)}
   .motion-toggle{grid-column:auto}
 }
-@media(max-width:600px){.topnav .motion-toggle{justify-self:center;width:min(100%,14rem)}}
+@media(max-width:600px){.topnav .motion-toggle{justify-self:center;width:min(100%,9.5rem)}}
 </style>
 </head>
 <body>
@@ -675,43 +675,96 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
   let raf=0,off=reduced.matches;
   try{if(localStorage.getItem('portfolio-motion')==='off')off=true;const saved=localStorage.getItem('film-portfolio-language');if(languages.includes(saved))language=saved;}catch{}
 
-  // Derived from UNIVERSE's calm local-axis motion: ~13–18 degrees/sec,
-  // alternate directions and axes, smoothly align to the nearest front face.
+  // UNIVERSE-style independent local motion: quiet, mixed-axis rocking
+  // interspersed with occasional calm turns. No common rigid rotation or orbit.
+  // Each axis changes only at the front pose, where all axes share the same
+  // transform. Wide buttons use a lengthwise turnover to avoid a long sweep.
+  function chooseSpinAxis(p,mode){
+    const host=p.host,w=host.offsetWidth||112,h=host.offsetHeight||38;
+    const long=Math.max(w,h),cross=Math.min(.105,3.2/long),z=Math.min(.035,1.4/long);
+    const sign=()=>Math.random()<.5?-1:1;
+    let axis,family;
+    if(mode==='turn'){
+      // Full turnover is lengthwise (visually vertical), never a horizontal sweep.
+      family=0;
+      const tilt=sign()*cross*(.55+Math.random()*.45),twist=sign()*z*(.5+Math.random()*.5);
+      axis=[1,tilt,twist];
+    }else{
+      // A genuinely mixed local axis produces a small diagonal rocking motion,
+      // not a set of identically hinged bodies.
+      const candidates=[[1,.62,.04],[.58,1,-.03],[1,-.72,.035],[-.6,1,.025]];
+      axis=candidates[Math.floor(Math.random()*candidates.length)].map((x,i)=>x*(i===2?sign():1));
+      family=Math.abs(axis[0])>=Math.abs(axis[1])?0:1;
+    }
+    p.family=family;p.direction=sign();p.speed=13+Math.random()*4.8;
+    host.style.setProperty('--spin-x',axis[0].toFixed(5));host.style.setProperty('--spin-y',axis[1].toFixed(5));host.style.setProperty('--spin-z',axis[2].toFixed(5));
+    host.style.setProperty('--back-turn',family===0?'180deg':'0deg');
+  }
+  function startMode(p,mode,initial=false){
+    p.mode=mode;p.angle=0;p.rock=0;p.elapsed=0;p.release=0;
+    p.wait=initial?p.index%5*.34:.1+Math.random()*.6;
+    p.swayDuration=initial?5+Math.random()*5:9+Math.random()*10;
+    p.swayAmplitude=8+Math.random()*6;p.swayPeriod=4.2+Math.random()*2.7;p.rockAmplitude=2.1+Math.random()*1.7;p.rockPhase=Math.random()*Math.PI*2;
+    chooseSpinAxis(p,mode);
+  }
   const spinControls=[...document.querySelectorAll('.control-solid')].map((host,i)=>{
-    const horizontal=host.matches('.motion-toggle,.language-wrap')||i%2===0;
-    // Orthogonal axes keep the silhouette within a compact row even at 180°.
-    const axis=horizontal?[1,0,0]:[0,1,0];
-    host.style.setProperty('--spin-x',axis[0]);host.style.setProperty('--spin-y',axis[1]);host.style.setProperty('--spin-z',axis[2]);
-    host.style.setProperty('--back-turn',horizontal?'180deg':'0deg');
-    const pose={host,angle:0,from:0,target:0,align:0,release:0,held:false,direction:i%4===0||i%4===3?1:-1,speed:13+(i*.371)%5};
+    const pose={host,index:i,angle:0,rock:0,from:0,fromRock:0,target:0,align:0,release:0,held:false,direction:1,speed:13,family:0,mode:'sway',elapsed:0,wait:0,swayCycles:0};
+    startMode(pose,i%5===2?'turn':'sway',true);
     const setHeld=held=>{
       if(held===pose.held)return;pose.held=held;
-      if(held){pose.from=pose.angle;pose.target=Math.round(pose.angle/360)*360;pose.align=0;}
-      else pose.release=0;
+      if(held){pose.from=pose.angle;pose.fromRock=pose.rock;pose.target=Math.round(pose.angle/360)*360;pose.align=0;pose.wait=0;}
+      else{
+        // Finish the readable-face alignment if the pointer leaves early,
+        // then resume with a new independent gentle sway.
+        pose.mode='settle';pose.from=pose.angle;pose.fromRock=pose.rock;pose.target=Math.round(pose.angle/360)*360;pose.elapsed=0;pose.wait=0;
+      }
     };
     const read=()=>setHeld(host.matches(':hover,:focus-within'));
     host.addEventListener('pointerenter',()=>setHeld(true));
     host.addEventListener('pointerleave',read);
     host.addEventListener('focusin',()=>setHeld(true));
     host.addEventListener('focusout',()=>queueMicrotask(read));
-    host.addEventListener('click',()=>{pose.angle=Math.round(pose.angle/360)*360;pose.from=pose.target=pose.angle;pose.align=.65;paintSpin(pose);});
+    host.addEventListener('click',()=>{pose.angle=Math.round(pose.angle/360)*360;pose.rock=pose.fromRock=0;pose.from=pose.target=pose.angle;pose.align=.65;paintSpin(pose);});
     read();return pose;
   });
   let spinFrame=0,spinLast=0;
   const ease=t=>{const x=Math.max(0,Math.min(1,t));return x*x*x*(x*(x*6-15)+10)};
-  function paintSpin(pose){pose.host.style.setProperty('--spin-angle',pose.angle.toFixed(3)+'deg');}
+  function paintSpin(pose){pose.host.style.setProperty('--spin-angle',pose.angle.toFixed(3)+'deg');pose.host.style.setProperty('--spin-rock-y',pose.rock.toFixed(3)+'deg');}
   function spinTick(now){
     spinFrame=0;if(off||reduced.matches||document.hidden)return;
     const dt=Math.min(.065,(now-(spinLast||now))/1000);spinLast=now;
     for(const p of spinControls){
-      if(p.held){p.align+=dt;p.angle=p.from+(p.target-p.from)*ease(p.align/.65);}
-      else{p.release+=dt;p.angle=(p.angle+p.direction*p.speed*(.25+.75*ease(p.release/.9))*dt)%360;}
+      if(p.held){p.align+=dt;const blend=ease(p.align/.65);p.angle=p.from+(p.target-p.from)*blend;p.rock=p.fromRock*(1-blend);}
+      else if(p.mode==='settle'){
+        p.elapsed+=dt;const blend=ease(p.elapsed/.65);p.angle=p.from+(p.target-p.from)*blend;p.rock=p.fromRock*(1-blend);
+        if(p.elapsed>=.65)startMode(p,'sway');
+      }else if(p.wait>0){p.wait=Math.max(0,p.wait-dt);}
+      else if(p.mode==='sway'){
+        p.elapsed+=dt;
+        const fade=ease(Math.min(p.elapsed,(p.swayDuration-p.elapsed))/.8);
+        p.angle=p.direction*p.swayAmplitude*Math.sin(2*Math.PI*p.elapsed/p.swayPeriod)*fade;
+        if(p.elapsed>=p.swayDuration){
+          p.swayCycles++;
+          const turn=p.swayCycles>=2||Math.random()<.35;
+          if(turn)p.swayCycles=0;
+          startMode(p,turn?'turn':'sway');
+        }
+      }else{
+        p.release+=dt;p.angle+=p.direction*p.speed*(.25+.75*ease(p.release/.9))*dt;
+        const progress=Math.min(1,Math.abs(p.angle)/360);
+        p.rock=p.rockAmplitude*Math.sin(p.release*1.12+p.rockPhase)*Math.sin(Math.PI*progress)**2;
+        if(Math.abs(p.angle)>=360){p.swayCycles=0;startMode(p,'sway');}
+      }
       paintSpin(p);
     }
     spinFrame=requestAnimationFrame(spinTick);
   }
   function syncSpin(){
-    if(off||reduced.matches||document.hidden){cancelAnimationFrame(spinFrame);spinFrame=spinLast=0;for(const p of spinControls){p.angle=p.from=p.target=p.align=p.release=0;paintSpin(p);}return;}
+    if(off||reduced.matches||document.hidden){
+      cancelAnimationFrame(spinFrame);spinFrame=spinLast=0;
+      for(const p of spinControls){startMode(p,'sway',true);p.from=p.target=p.align=p.fromRock=0;paintSpin(p);}
+      return;
+    }
     if(!spinFrame){spinLast=0;spinFrame=requestAnimationFrame(spinTick);}
   }
   function syncControlCaptions(){
