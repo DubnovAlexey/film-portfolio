@@ -106,6 +106,16 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
 @media(prefers-reduced-motion:reduce){.control-solid .cube{transform:translateZ(calc(var(--depth)/-2))!important;animation:none!important}}
 @media(max-width:920px){header{flex-wrap:wrap}.topnav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;max-width:100%;padding:10px}.topnav>.control-solid,.topnav>.language-wrap{min-width:0;width:100%}.topnav .language-select{width:100%}.control-solid{font-size:clamp(.75rem,2.7vw,.82rem)}.control-solid .cube-face{padding:8px 6px}.motion-toggle{grid-column:span 2}.actions,.resume-links{gap:15px}}
 @media(max-width:380px){.topnav{grid-template-columns:repeat(2,minmax(0,1fr))}.motion-toggle{grid-column:span 2}}
+
+/* The hidden in-flow canonical text reserves its precise glyph positions;
+   only the absolutely positioned, aria-hidden visual cells animate. */
+[data-scramble]{position:relative}
+.reel-measure{opacity:0}
+.reel-layer{position:absolute;inset:0;pointer-events:none;user-select:none;direction:ltr;overflow:visible}
+.reel-slot{position:absolute;display:flex;align-items:center;justify-content:center;perspective:500px;direction:ltr;unicode-bidi:isolate;overflow:visible}
+.reel-ink{display:block;line-height:1;white-space:pre;letter-spacing:0;transform-origin:center;backface-visibility:hidden;will-change:transform;text-shadow:0 0 .2em currentColor}
+@media(prefers-reduced-motion:reduce){.reel-measure{opacity:1}.reel-layer{display:none}}
+.motion-off .reel-measure{opacity:1}.motion-off .reel-layer{display:none}
 </style>
 </head>
 <body>
@@ -127,7 +137,7 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
   </svg><div class="orbit-caption"><span data-i18n="orbit">VISUAL SYSTEM</span><span data-i18n="signals">02 / SELECTED SIGNALS</span></div></div>
   <div class="overline signal-line"><span class="signal-dot" aria-hidden="true"></span><span data-scramble aria-hidden="true" data-i18n="overline">SELECTED WORKS / CREATIVE DIRECTION</span><span class="sr-only" data-i18n="overlineSr">Selected works / Creative direction</span></div>
   <h1 id="title"><span class="sr-only" data-i18n="titleSr">Film portfolio. Stories beyond the ordinary.</span><span class="big-glyph" data-scramble aria-hidden="true" data-i18n="filmGlyph">FILM</span><span class="big-glyph accent" data-scramble aria-hidden="true" data-i18n="portfolioGlyph">PORTFOLIO.</span></h1>
-  <div class="hero-tagline" data-i18n="tagline">Stories beyond the ordinary.</div>
+  <div class="hero-tagline" data-scramble data-i18n="tagline">Stories beyond the ordinary.</div>
   <p data-i18n="hero">AI-assisted short films exploring imaginative visual storytelling. A curated collection of finished releases, directed by Alexey Dubnov.</p>
   <div class="hero-terminal" aria-hidden="true"><span class="terminal-mark">›</span><span data-scramble data-i18n="visual">VISUAL STORYTELLING</span><span class="terminal-divider">/</span><span data-scramble data-i18n="production">AI-ASSISTED PRODUCTION</span></div>
 </section>
@@ -635,7 +645,68 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
   try{if(localStorage.getItem('portfolio-motion')==='off')off=true;const saved=localStorage.getItem('film-portfolio-language');if(languages.includes(saved))language=saved;}catch{}
   function restore(){cancelAnimationFrame(raf);for(const [el,text] of original)el.textContent=text;}
   function motionState(){const inactive=off||reduced.matches;document.documentElement.classList.toggle('motion-off',inactive);motionButton.querySelector('.cube-face').textContent=t(inactive?'motionOff':'motionOn');motionButton.setAttribute('aria-pressed',String(inactive));motionButton.disabled=reduced.matches;if(inactive)restore();}
-  function scramble(){if(off||reduced.matches)return;const started=performance.now();let last=-100;function frame(now){if(off||reduced.matches){restore();return;}const progress=Math.min((now-started)/1250,1);if(now-last>=45||progress===1){last=now;for(const [el,text] of original){const chars=[...text],fixed=Math.floor(progress*chars.length),symbols=glyphs[language];el.textContent=chars.map((char,i)=>i<fixed||!/[\p{L}\p{N}]/u.test(char)?char:symbols[Math.floor(Math.random()*symbols.length)]).join('');}}if(progress<1)raf=requestAnimationFrame(frame);else restore();}raf=requestAnimationFrame(frame);}
+  // Canonical text determines line geometry. A separate aria-hidden layer flips
+  // grapheme cells in place, like the UNIVERSE glyph reels; no layout reflow.
+  let revealAt=-Infinity;
+  const mutable=char=>/[\p{L}\p{N}]/u.test(char);
+  const glyphPool=()=>glyphs[language]+'◇◈○△';
+  const pick=(pool,other)=>{let c=pool[Math.floor(Math.random()*pool.length)];if(c===other)c=pool[(pool.indexOf(c)+1)%pool.length];return c;};
+  function reelLine(el,text){
+    const canonical=document.createElement('span');canonical.className='reel-canonical';canonical.textContent=text;
+    el.replaceChildren(canonical);const node=canonical.firstChild,base=el.getBoundingClientRect();
+    if(!node||!base.width||!base.height)return null;
+    const layer=document.createElement('span');layer.className='reel-layer';layer.setAttribute('aria-hidden','true');
+    const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(language,{granularity:'grapheme'}):null;
+    let offset=0;const tokens=segmenter?[...segmenter.segment(text)].map(x=>({segment:x.segment,index:x.index})):[...text].map(segment=>{const index=offset;offset+=segment.length;return {segment,index};});
+    const context=document.createElement('canvas').getContext('2d'),style=getComputedStyle(el);
+    if(context)context.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+    const pool=glyphPool(),cells=[],range=document.createRange();
+    for(const {segment,index} of tokens){
+      if(/^\s+$/u.test(segment))continue;
+      range.setStart(node,index);range.setEnd(node,index+segment.length);
+      const bounds=range.getBoundingClientRect();if(!bounds.width||!bounds.height)continue;
+      const slot=document.createElement('span'),ink=document.createElement('span');
+      slot.className='reel-slot';ink.className='reel-ink';slot.append(ink);layer.append(slot);
+      Object.assign(slot.style,{left:(bounds.left-base.left)+'px',top:(bounds.top-base.top)+'px',width:bounds.width+'px',height:bounds.height+'px'});
+      const active=mutable(segment),first=active?pick(pool,segment):segment,second=active?pick(pool,first):segment;
+      const fit=char=>Math.max(.35,Math.min(1,bounds.width/Math.max(1,context?context.measureText(char).width:bounds.width)));
+      cells.push({ink,segment,first,second,active,index:cells.length,fitFirst:fit(first),fitSecond:fit(second),fitFinal:fit(segment)});
+    }
+    if(!cells.length)return null;
+    el.append(layer);canonical.classList.add('reel-measure');
+    const wave=Math.min(1050,Math.max(0,(cells.length-1)*70));
+    return {cells,wave,duration:600+wave};
+  }
+  function drawReel(line,elapsed){
+    for(const cell of line.cells){
+      const delay=line.cells.length>1?line.wave*cell.index/(line.cells.length-1):0;
+      const local=Math.max(0,Math.min(1,(elapsed-delay)/600));
+      let char=cell.segment,fit=cell.fitFinal,angle=0;
+      if(cell.active&&local<1){
+        // Two short flips; the next symbol arrives from the opposite side.
+        const turn=local*2,phase=turn%1,incoming=phase>=.5;
+        const finalTurn=turn>=1;
+        char=finalTurn?(incoming?cell.segment:cell.second):(incoming?cell.second:cell.first);
+        fit=finalTurn?(incoming?cell.fitFinal:cell.fitSecond):(incoming?cell.fitSecond:cell.fitFirst);
+        angle=incoming?(phase-1)*170:phase*170;
+      }
+      if(cell.ink.textContent!==char)cell.ink.textContent=char;
+      cell.ink.style.transform='rotateY('+angle+'deg) scaleX('+fit+')';
+    }
+  }
+  function scramble(onlyTitle=false){
+    if(off||reduced.matches||document.hidden)return;restore();revealAt=performance.now();
+    const lines=[];for(const [el,text] of original){if(onlyTitle&&!el.closest('#title,.hero-tagline'))continue;const line=reelLine(el,text);if(line)lines.push(line);}
+    if(!lines.length)return;
+    const duration=Math.max(...lines.map(line=>line.duration)),started=performance.now();
+    lines.forEach(line=>drawReel(line,0));
+    function frame(now){
+      if(off||reduced.matches||document.hidden){restore();return;}
+      const elapsed=now-started;lines.forEach(line=>drawReel(line,elapsed));
+      if(elapsed<duration)raf=requestAnimationFrame(frame);else restore();
+    }
+    raf=requestAnimationFrame(frame);
+  }
   function applyLanguage(value,animate=false){
     if(!languages.includes(value))return;
     restore();language=value;languageSelector.value=language;
@@ -655,6 +726,10 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
   motionButton.addEventListener('click',()=>{if(reduced.matches)return;off=!off;try{localStorage.setItem('portfolio-motion',off?'off':'on')}catch{}motionState();});
   reduced.addEventListener('change',motionState);
   if(!off&&!reduced.matches){document.documentElement.classList.add('motion-ready');scramble();}
+  // Revisit the effect only intentionally: no periodic loop or focus trap.
+  if(matchMedia('(hover:hover)').matches){document.querySelectorAll('#title,.hero-tagline').forEach(el=>el.addEventListener('pointerenter',()=>{if(performance.now()-revealAt>3000)scramble(true)}));}
+  window.addEventListener('resize',restore);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)restore();});
   // The existing original publication embeds load only when the viewer explicitly requests one. No autoplay.
   function focusPlayer(host,player){host.scrollIntoView({block:'nearest',behavior:off||reduced.matches?'auto':'smooth'});player.focus({preventScroll:true});}
   function loadPlayer(button){
