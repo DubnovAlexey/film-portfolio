@@ -4,13 +4,13 @@
 
 A curated selection of **finished AI-assisted short films**, with creative direction and original visual concepts by Alexey Dubnov.
 
-- [New Year on the Station — English final release](https://youtube.com/shorts/x654LZTKfD8) · 1:51
-- [Life · The Last Bug — English final release](https://youtube.com/shorts/9XqlN6Ld_xA) · 2:55
+- [New Year on the Station — English final release](https://dubnovalexey.github.io/film-portfolio/#new-year-on-the-station) · 1:51
+- [Life · The Last Bug — English final release](https://dubnovalexey.github.io/film-portfolio/#life-the-last-bug) · 2:55
 
-Music is credited separately in each film card where verified. For *Life · The Last Bug*, the credited recording is **“Life” — Pro Made This, Zero**. The New Year soundtrack credit is pending verification. The visual production and the music are separate creative contributions.
+Both finished films stream in the portfolio's own player. *New Year on the Station* has no separate musical soundtrack. *Life · The Last Bug* features **“Life” — Pro Made This & ZERO**, used with written permission for non-commercial portfolio streaming. Additional uses, including in-game use, require separate authorization.
 
 [UNIVERSE — software portfolio](https://dubnovalexey.github.io/universe/) · [GitHub profile](https://github.com/DubnovAlexey)
 
 ## Updating the collection
 
-The public website is defined in `index.html`. To add a film, duplicate one of the film articles, give it a unique ID, set the new title, published video URL and ID, verified role, format and music credits, then update the collection count. Use only finalized, publicly released work. Keep raw source media and draft versions in the private production archive. The video player loads only when a viewer requests it; video files are not stored in this repository.
+The public website is defined in `index.html`. Add only completed, publicly released films whose audio and other rights have been cleared for the intended non-commercial portfolio viewing. Assign a unique article ID, accurate title, role, format, credits and approved Worker media URL, and update the collection count and the five localized dictionaries. Keep production assets, drafts and standalone soundtracks private. The actual film files are held in private Cloudflare R2 storage and served through an allowlisted Worker; the player loads on demand. Do not add a film to the public allowlist before its rights and final release file have been verified.
