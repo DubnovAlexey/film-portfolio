@@ -139,6 +139,14 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
 .film .info{background:linear-gradient(155deg,#1b2b3d,#101923 60%,#101621);box-shadow:inset 0 1px 0 #9ec5df3c}
 .film:hover{transform:none;box-shadow:inset 0 1px 0 #bad9ed65,0 5px 0 #07101a,0 12px 26px #0008,0 0 22px #7fcedb18}
 .topnav{box-shadow:inset 0 1px 0 #bddff32c,0 4px 0 #060d18,0 10px 22px #0006;border-color:#57768c66}
+
+/* The five navigation controls share one compact row on tablets; phone rows
+   remain short and every rotating body stays inside its own visual footprint. */
+@media(min-width:601px) and (max-width:920px){
+  .topnav{grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+  .motion-toggle{grid-column:auto}
+}
+@media(max-width:600px){.topnav .motion-toggle{justify-self:center;width:min(100%,14rem)}}
 </style>
 </head>
 <body>
@@ -671,7 +679,8 @@ header{position:relative;z-index:2}.topnav{gap:15px;flex-wrap:wrap;justify-conte
   // alternate directions and axes, smoothly align to the nearest front face.
   const spinControls=[...document.querySelectorAll('.control-solid')].map((host,i)=>{
     const horizontal=host.matches('.motion-toggle,.language-wrap')||i%2===0;
-    const axis=horizontal?[1,(i%4===0?.085:-.085),.012]:[.035,1,-.012];
+    // Orthogonal axes keep the silhouette within a compact row even at 180°.
+    const axis=horizontal?[1,0,0]:[0,1,0];
     host.style.setProperty('--spin-x',axis[0]);host.style.setProperty('--spin-y',axis[1]);host.style.setProperty('--spin-z',axis[2]);
     host.style.setProperty('--back-turn',horizontal?'180deg':'0deg');
     const pose={host,angle:0,from:0,target:0,align:0,release:0,held:false,direction:i%4===0||i%4===3?1:-1,speed:13+(i*.371)%5};
